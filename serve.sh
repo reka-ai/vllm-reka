@@ -15,7 +15,9 @@ DTYPE=${DTYPE:-"bfloat16"}
 VIDEO_SAMPLING=${VIDEO_SAMPLING:-"chunk"}
 VIDEO_NUM_FRAMES=${VIDEO_NUM_FRAMES:-6}
 SERVED_MODEL_NAME=${SERVED_MODEL_NAME:-"reka-edge-2603"}
-QUANTIZATION=${QUANTIZATION:-"bitsandbytes"}
+# Use `${VAR-default}` (no colon) so an explicitly empty QUANTIZATION="" disables
+# quantization entirely (full precision), while an unset value still defaults to bitsandbytes.
+QUANTIZATION=${QUANTIZATION-"bitsandbytes"}
 
 if [[ -z "$MODEL_PATH" ]]; then
     echo "Usage: $0 <model-path> [additional vllm serve args]"
@@ -52,6 +54,12 @@ if [[ -n "${VLLM_TORCH_PROFILER_DIR:-}" ]]; then
     export VLLM_TORCH_PROFILER_DIR
 fi
 
+# Only pass --quantization when a backend is set; empty means full precision.
+QUANT_ARGS=()
+if [[ -n "$QUANTIZATION" ]]; then
+    QUANT_ARGS+=(--quantization "$QUANTIZATION")
+fi
+
 vllm serve "$MODEL_PATH" \
     --served-model-name "$SERVED_MODEL_NAME" \
     --host "$HOST" \
@@ -68,5 +76,5 @@ vllm serve "$MODEL_PATH" \
     --enable-auto-tool-choice \
     --tool-call-parser hermes \
     --trust-remote-code \
-    --quantization "$QUANTIZATION" \
+    "${QUANT_ARGS[@]}" \
     "$@"

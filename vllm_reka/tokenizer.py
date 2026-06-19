@@ -758,6 +758,21 @@ class YasaTokenizer(PreTrainedTokenizer):
                 raise ValueError(f"Error decoding token {i}: {e}") from e
         return ret
 
+    @property
+    def max_chars_per_token(self) -> int:
+        """Maximum characters a single token can decode to.
+
+        vLLM's renderer uses this to bound input length before tokenization
+        (max_input_chars = max_input_tokens * max_chars_per_token). tiktoken
+        tokens are byte sequences, so the largest token's byte length is a
+        safe upper bound on its character count. Computed once and cached.
+        """
+        cached = getattr(self, "_max_chars_per_token", None)
+        if cached is None:
+            cached = max((len(tok) for tok in self.get_vocab()), default=1)
+            self._max_chars_per_token = cached
+        return cached
+
     def _tokenize(self, text: str, **kwargs: Any) -> list[bytes]:
         """Convert a string into a sequence of tokens (bytes)."""
         text = _strip_placeholder_newlines(text)

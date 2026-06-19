@@ -14,7 +14,8 @@ from transformers import (BatchFeature, ConvNextImageProcessor,
 
 from vllm.config import VllmConfig
 from vllm.model_executor.models.utils import WeightsMapper
-from vllm.multimodal import MULTIMODAL_REGISTRY, MultiModalDataDict
+from vllm.multimodal import MULTIMODAL_REGISTRY
+from vllm.inputs import MultiModalDataDict
 from vllm.multimodal.inputs import (MultiModalFieldConfig,
                                     MultiModalKwargsItems, NestedTensors)
 from vllm.multimodal.parse import MultiModalDataItems, MultiModalDataParser
